@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Attendee {
+  id                  String    @id @default(uuid()) @db.Uuid
+  fullName            String    @map("full_name") @db.VarChar(120)
+  phoneNumber         String    @map("phone_number") @db.VarChar(32)
+  normalizedPhone     String    @unique @map("normalized_phone") @db.VarChar(16)
+  email               String    @db.VarChar(254)
+  normalizedEmail     String    @unique @map("normalized_email") @db.VarChar(254)
+  newsletterConsent   Boolean   @default(false) @map("newsletter_consent")
+  newsletterConsentAt DateTime? @map("newsletter_consent_at") @db.Timestamptz(6)
+  photoConsent        Boolean   @default(false) @map("photo_consent")
+  photoConsentAt      DateTime? @map("photo_consent_at") @db.Timestamptz(6)
+  registeredAt        DateTime  @default(now()) @map("registered_at") @db.Timestamptz(6)
+
+  @@index([registeredAt], map: "idx_attendees_registered_at")
+  @@map("attendees")
+}
+
+model RateLimitEntry {
+  key         String   @id @db.VarChar(64)
+  count       Int      @default(1)
+  windowStart DateTime @default(now()) @map("window_start") @db.Timestamptz(6)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "idx_rate_limit_entries_expires_at")
+  @@map("rate_limit_entries")
+}
